@@ -1,0 +1,188 @@
+# ---------------------------------------------------------------------------
+# OS / system files
+# ---------------------------------------------------------------------------
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+desktop.ini
+$RECYCLE.BIN/
+*~
+
+# ---------------------------------------------------------------------------
+# IDE / editor configuration
+# ---------------------------------------------------------------------------
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+*.swn
+*#
+.#*
+.history/
+
+# ---------------------------------------------------------------------------
+# Environment files (keep committed templates only)
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# ---------------------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+pip-wheel-metadata/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+backend/.venv/
+frontend/.venv/
+
+# Tool caches and test/coverage output
+.pytest_cache/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.ruff_cache/
+.tox/
+.nox/
+.hypothesis/
+.coverage
+.coverage.*
+coverage.xml
+*.cover
+htmlcov/
+nosetests.xml
+*.py,cover
+.cache/
+
+# ---------------------------------------------------------------------------
+# Node / frontend
+# ---------------------------------------------------------------------------
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-store/
+.npm/
+.yarn/
+.pnp.*
+.eslintcache
+.stylelintcache
+vite.config.*.timestamp-*
+*.tsbuildinfo
+next-env.d.ts
+
+# Frontend build output
+dist/
+dist-ssr/
+build/
+out/
+.vite/
+.next/
+.nuxt/
+.svelte-kit/
+coverage/
+.nyc_output/
+
+# Frontend test output
+playwright-report/
+blob-report/
+test-results/
+cypress/videos/
+cypress/screenshots/
+cypress/downloads/
+storybook-static/
+
+# ---------------------------------------------------------------------------
+# Local databases, data folders and generated indexes / uploads
+# ---------------------------------------------------------------------------
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+data/
+**/data/
+storage/
+**/storage/
+uploads/
+**/uploads/
+.documents/
+chroma/
+**/chroma/
+chroma_db/
+**/chroma_db/
+.vectordb/
+vectorstore/
+vector_store/
+**/vector_store/
+indexes/
+*.faiss
+*.ann
+*.npy
+*.pkl
+
+# ---------------------------------------------------------------------------
+# Logs, temporary files and archives
+# ---------------------------------------------------------------------------
+*.log
+logs/
+**/logs/
+*.tmp
+*.temp
+*.bak
+*.orig
+*.rej
+tmp/
+temp/
+.temp/
+.cache/
+*.pid
+
+# ---------------------------------------------------------------------------
+# Notebooks
+# ---------------------------------------------------------------------------
+.ipynb_checkpoints/
