@@ -1,0 +1,10 @@
+# Runtime dependencies for the Pocket-RAG backend.
+# Versions are pinned exactly; update via Dependabot PRs or deliberately.
+# Resolved against Python 3.13 (all packages support Python >= 3.11).
+fastapi==0.169.1
+uvicorn[standard]==0.58.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+sqlalchemy==2.1.10
+alembic==1.20.1
+python-multipart==0.0.37
