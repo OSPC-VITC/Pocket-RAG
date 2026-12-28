@@ -1,16 +1,21 @@
 # Pocket-RAG
 
 Pocket-RAG is a lightweight retrieval-augmented generation (RAG) project organized as a
-Python backend and a TypeScript frontend. This repository currently contains the project
-bootstrap essentials: dependency manifests, CI/CD, Dependabot and schema-validation tooling.
+Python backend and a TypeScript frontend. The repository includes the project bootstrap
+(dependency manifests, CI/CD, Dependabot, schema validation) and the frontend landing page
+with a cinematic Pocket-RAG hero component.
 
-> **Current status:** no application source code (`backend/app`, `frontend/package.json`,
-> etc.) has been committed yet. CI jobs auto-detect their workspaces and skip cleanly until
-> the matching manifests exist. The backend requirements and environment templates below
-> are the pinned baseline stack for the code that will be added.
+> **Current status:** the frontend app is scaffolded under `frontend/` (React + Vite +
+> TypeScript + Tailwind CSS v4 + shadcn/ui). The backend source (`backend/app`, models,
+> migrations, API routes) has not been committed yet; `backend/requirements.txt` is the
+> pinned baseline stack for it, and Backend CI skips source checks cleanly until Python files
+> exist.
 
 ## Key features
 
+- **Pocket-RAG landing hero** (`frontend/src/components/ui/prisma-hero.tsx`): full-viewport
+  video/photo backdrop, animated serif wordmark, responsive layout, keyboard-accessible
+  navigation and CTA, reduced-motion support and mobile-friendly poster image.
 - **Three-job GitHub Actions CI** (`Frontend CI`, `Backend CI`, `Schema Validation`) on
   pushes and pull requests to `main`.
 - **Auto-detecting schema validation** for JSON/YAML syntax, OpenAPI documents, JSON Schema
@@ -30,15 +35,17 @@ bootstrap essentials: dependency manifests, CI/CD, Dependabot and schema-validat
 | Persistence | SQLAlchemy, Alembic, SQLite via `DATABASE_URL` | Baseline dependencies; no models/migrations yet |
 | Uploads | python-multipart | For multipart/file uploads once endpoints exist |
 | Backend dev tools | pytest, pytest-asyncio, httpx, ruff, mypy | Pinned in `backend/requirements-dev.txt` |
-| Frontend | Node.js 24, npm 11, TypeScript (Vite-friendly scripts) | `frontend/package.json` not present yet; CI expects `frontend/` and npm |
+| Frontend | React 19, Vite 8, TypeScript 7, Tailwind CSS v4 (`@tailwindcss/vite`), shadcn/ui (`radix-nova`), framer-motion, lucide-react | `frontend/`, npm 11, Node.js 24 |
+| Frontend fonts | Geist Variable (UI/body), Instrument Serif (display) | Self-hosted via `@fontsource` packages |
+| Frontend tooling | oxlint, Vitest 5, Testing Library, jsdom | `npm run lint`, `typecheck`, `test`, `build` |
 | Schema validation | `scripts/validate_schemas.py`, jsonschema, openapi-spec-validator, PyYAML, `tsc --noEmit` | Auto-skips missing artifacts |
 | CI/CD & deps | GitHub Actions, Dependabot | `.github/workflows/ci.yml`, `.github/dependabot.yml` |
 
-### Intended application architecture
+### Application architecture
 
 ```text
-frontend/ (React/Vite/TS app - to be added)
-   │  HTTP (VITE_API_BASE_URL)
+frontend/ (React + Vite + TypeScript + Tailwind + shadcn/ui)
+   │  landing hero at /, HTTP via VITE_API_BASE_URL
    ▼
 backend/ (FastAPI service - to be added)
    ├── REST API + Pydantic request/response schemas
@@ -46,8 +53,8 @@ backend/ (FastAPI service - to be added)
    └── persistence in ./data (SQLite + local vector index, git-ignored)
 ```
 
-The current repository implements the tooling around this architecture; the application
-directories and source modules are placeholders to be filled in.
+The frontend landing page is implemented; the backend application modules are still to be
+added. CI, Dependabot and schema validation are already wired for both sides.
 
 ## Repository structure
 
@@ -62,19 +69,34 @@ Pocket-RAG/
 │   ├── requirements.txt        # Pinned runtime dependencies
 │   └── requirements-dev.txt    # Dev/test/schema-validation tools (-r requirements.txt)
 ├── frontend/
-│   └── .env.example            # Starter frontend environment variables
+│   ├── .env.example            # Starter frontend environment variables
+│   ├── components.json         # shadcn/ui config (radix-nova, Tailwind v4, @/* aliases)
+│   ├── index.html
+│   ├── package.json            # React/Vite/TS/Tailwind/shadcn + test/lint scripts
+│   ├── package-lock.json       # npm lockfile
+│   ├── public/favicon.svg
+│   ├── src/
+│   │   ├── App.tsx             # Page shell (skip link + main landmark)
+│   │   ├── components/ui/
+│   │   │   ├── demo.tsx        # DemoOne wrapper rendering PrismaHero
+│   │   │   ├── prisma-hero.tsx # Pocket-RAG hero component + word animations
+│   │   │   └── prisma-hero.test.tsx
+│   │   ├── lib/utils.ts        # cn() helper for shadcn components
+│   │   ├── test/setup.ts       # Vitest/jsdom setup
+│   │   ├── index.css           # Tailwind v4, fonts, design tokens, hero scrim/noise
+│   │   └── main.tsx
+│   ├── tsconfig*.json
+│   └── vite.config.ts          # React + Tailwind plugins, @ alias, Vitest config
 ├── scripts/
 │   └── validate_schemas.py     # Auto-detecting schema/OpenAPI/Alembic/Pydantic validator
 ├── .gitignore
 └── README.md
 ```
 
-Expected paths once the app is added (used by CI/Dependabot):
+Expected paths once the backend app is added (used by CI/Dependabot):
 
 - Python backend at `backend/` with `requirements.txt`, tests as `backend/tests/test_*.py`,
   and optional `backend/pyproject.toml`/`mypy.ini`.
-- `frontend/package.json` plus `frontend/package-lock.json` (npm) with `lint`, `typecheck`
-  (or `type-check`), `test` and `build` scripts.
 - Database migrations at `backend/alembic.ini` + `backend/alembic/versions/*.py`.
 - OpenAPI specs (`openapi.yaml`, `openapi.json`, ...) or JSON Schema files
   (`*.schema.json`, `*.schema.yaml`, `*.schema.yml`) anywhere outside ignored build dirs.
@@ -83,7 +105,7 @@ Expected paths once the app is added (used by CI/Dependabot):
 
 - **Git**
 - **Python 3.13** recommended (all pinned dependencies require Python ≥ 3.11; CI uses 3.13).
-- **Node.js 24** with **npm 11** (for the frontend once `frontend/package.json` exists).
+- **Node.js 24** with **npm 11** (frontend; CI uses Node 24 and `npm ci`).
 - No database server is required for local development by default (SQLite is assumed).
 
 ## Local setup
@@ -151,17 +173,30 @@ cp frontend/.env.example frontend/.env
 
 ### 4. Frontend setup
 
-No frontend package exists yet. Once `frontend/package.json` is added:
-
 ```bash
 cd frontend
-npm ci            # use this once frontend/package-lock.json is committed
-# or: npm install
-npm run dev
+npm ci
+npm run dev       # http://localhost:5173
 ```
 
 Typical local services: frontend on `http://localhost:5173`, backend on
 `http://localhost:8000`.
+
+#### shadcn/ui component structure
+
+The frontend follows the shadcn/ui layout: `components.json` points the UI alias at
+`@/components/ui` → `frontend/src/components/ui`, with `cn()` in `frontend/src/lib/utils.ts`
+and design tokens in `frontend/src/index.css`. The Pocket-RAG hero is owned in
+`frontend/src/components/ui/prisma-hero.tsx` and rendered by `src/components/ui/demo.tsx`.
+
+To add more shadcn components (from `frontend/`):
+
+```bash
+npx shadcn@latest add button
+```
+
+New components land in `frontend/src/components/ui/` and use the project's Tailwind v4 +
+CSS-variable theme.
 
 ## Running tests and CI checks
 
@@ -182,14 +217,14 @@ python -m pytest -q          # tests (runs in CI when test_*.py / *_test.py exis
 python scripts/validate_schemas.py
 ```
 
-**Frontend** (once `frontend/package.json` exists)
+**Frontend**
 
 ```bash
 cd frontend
-npm run lint
-npm run typecheck            # or: npm run type-check / npx tsc --noEmit
-CI=true npm test
-npm run build
+npm run lint                 # oxlint
+npm run typecheck            # tsc -p tsconfig.app.json --noEmit
+npm test                     # vitest run
+npm run build                # tsc -b && vite build
 ```
 
 ### GitHub Actions CI
@@ -199,13 +234,14 @@ independent jobs:
 
 | Job | What it does |
 | --- | --- |
-| **Frontend CI** | Requires `frontend/package.json`; sets up Node 24, runs `npm ci` (or `npm install` if no lockfile), then `lint`, `typecheck`/`type-check`/`tsc --noEmit`, `CI=true npm test`, and `build` for whichever scripts exist. Without `frontend/package.json` it logs a notice and passes. |
+| **Frontend CI** | Sets up Node 24 with npm cache, runs `npm ci`, then `lint` (oxlint), `typecheck` (`tsc --noEmit`), `CI=true npm test` (Vitest) and `npm run build` (Vite production bundle). |
 | **Backend CI** | Sets up Python 3.13 from `backend/requirements.txt`, installs runtime + `requirements-dev.txt`, runs `ruff check .`, `mypy .` (only if a mypy config exists), and `pytest -q` when tests exist. |
 | **Schema Validation** | Installs `backend/requirements-dev.txt` and runs `python scripts/validate_schemas.py`: parses all JSON/YAML, validates OpenAPI documents with `openapi-spec-validator`, checks JSON Schema definitions with `jsonschema`, imports Pydantic models and generates JSON Schema, and verifies Alembic migrations have a single head. If `frontend/package.json` + `frontend/tsconfig.json` exist, it also installs frontend deps and runs the typecheck/`tsc --noEmit` to validate TypeScript schema definitions. |
 
 All jobs have read-only repository permissions and cancel superseded runs on the same ref.
-Currently, with no application files, Frontend CI and Schema Validation skip cleanly while
-Backend CI verifies the pinned dependencies install.
+With the frontend now checked in, Frontend CI and Schema Validation run fully; Backend CI
+installs the pinned Python requirements and skips source lint/type/test steps until backend
+Python files are added.
 
 ## Dependency management
 
@@ -213,21 +249,26 @@ Backend CI verifies the pinned dependencies install.
   `backend/requirements-dev.txt` (dev tools; includes `-r requirements.txt`). To update,
   change the pin and verify with:
   `python -m pip install -r backend/requirements-dev.txt` and the checks above.
-- **Frontend:** use `npm install`/`npm ci`; commit `frontend/package-lock.json` so CI and
-  Dependabot use deterministic installs.
+- **Frontend:** dependencies are declared in `frontend/package.json` and locked in
+  `frontend/package-lock.json`; use `npm ci` for deterministic installs. Runtime includes
+  `framer-motion`, `lucide-react`, Tailwind v4 and shadcn/ui dependencies.
 - **Dependabot** (`.github/dependabot.yml`) opens grouped weekly PRs for:
   - `pip` in `/backend`
-  - `npm` in `/frontend` (activates once a `package.json`/lockfile exists there)
+  - `npm` in `/frontend`
   - `github-actions` in `/`
 
-Assumption: npm is the frontend package manager. If the frontend switches to pnpm or yarn,
-update the frontend CI install commands, the Dependabot ecosystem directory/config, and
-commit the corresponding lockfile.
+Frontend package manager is npm. If the frontend switches to pnpm or yarn, update the
+frontend CI install commands, the Dependabot ecosystem config, and commit the corresponding
+lockfile.
 
 ## Deployment notes
 
 - No deployment workflow, container image or hosting config is present in this repository
-  yet; CI only validates code and schemas.
+  yet; CI only builds and validates code and schemas.
+- The frontend builds to static files in `frontend/dist/` (`npm run build`, ready for any
+  static host or CDN). The hero references an external CloudFront MP4 on desktop and an
+  Unsplash still on mobile/reduced-motion — ensure those hosts are reachable or self-host
+  the assets before shipping to a restricted network.
 - When adding deployment, keep secrets in GitHub Actions secrets or the platform secret
   store, never in `.env` files, workflow YAML or images.
 - Build artifacts (`dist/`, `build/`, `.vite/`, `.next/`, etc.), local databases and
