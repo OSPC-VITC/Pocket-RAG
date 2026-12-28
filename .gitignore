@@ -113,6 +113,10 @@ vite.config.*.timestamp-*
 *.tsbuildinfo
 next-env.d.ts
 
+# shadcn/ui helpers live in src/lib; keep the Python venv `lib/` rule above
+# from hiding frontend source files.
+!frontend/src/lib/
+
 # Frontend build output
 dist/
 dist-ssr/
