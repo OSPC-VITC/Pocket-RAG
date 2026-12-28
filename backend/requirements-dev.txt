@@ -1,0 +1,18 @@
+# Development, test and schema-validation tooling only.
+# Includes the runtime dependencies so `pip install -r requirements-dev.txt`
+# is sufficient for local development and CI.
+-r requirements.txt
+
+# Testing
+pytest==9.2.0
+pytest-asyncio==1.5.0
+httpx==0.29.0
+
+# Linting / type checking
+ruff==0.17.8
+mypy==2.5.0
+
+# Schema validation (scripts/validate_schemas.py)
+jsonschema==4.26.0
+openapi-spec-validator==0.9.0
+PyYAML==6.0.5
