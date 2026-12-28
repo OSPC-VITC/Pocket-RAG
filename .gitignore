@@ -157,6 +157,8 @@ uploads/
 .documents/
 chroma/
 **/chroma/
+chroma_data/
+**/chroma_data/
 chroma_db/
 **/chroma_db/
 .vectordb/
@@ -190,3 +192,9 @@ temp/
 # Notebooks
 # ---------------------------------------------------------------------------
 .ipynb_checkpoints/
+
+# Backend source packages share names with ignored runtime storage directories.
+!backend/app/storage/
+!backend/app/storage/**/*.py
+!backend/app/vector_store/
+!backend/app/vector_store/**/*.py
