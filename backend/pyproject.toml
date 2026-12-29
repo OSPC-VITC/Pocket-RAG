@@ -1,0 +1,33 @@
+# Tooling configuration for the Pocket-RAG backend.
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+  "requires_model: tests that download and run real Sentence Transformers models",
+  "requires_postgres: tests that need a live PostgreSQL/pgvector database",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 140
+exclude = [".venv", "venv", "chroma_data", "data"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"app/generation/prompts/system_prompt.py" = ["E501"]
+
+[tool.mypy]
+python_version = "3.11"
+mypy_path = "."
+packages = ["app"]
+exclude = ["^tests/", "^chroma_data/", "^data/"]
+ignore_missing_imports = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+check_untyped_defs = true
+no_implicit_optional = true

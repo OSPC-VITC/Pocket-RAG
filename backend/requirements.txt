@@ -5,6 +5,25 @@ fastapi==0.169.1
 uvicorn[standard]==0.58.0
 pydantic==2.14.4
 pydantic-settings==2.16.4
-sqlalchemy==2.1.10
-alembic==1.20.1
 python-multipart==0.0.37
+httpx==0.29.0
+
+# Embeddings
+sentence-transformers==6.3.0
+
+# Vector stores (ChromaDB default, pgvector via Supabase/PostgreSQL optional)
+chromadb==1.5.9
+psycopg[binary]==3.3.11
+
+# Lexical retrieval
+rank-bm25==0.2.2
+
+# Document loaders
+pymupdf==2.3
+python-docx==1.2.0
+pandas==3.1.2
+openpyxl==3.1.5
+xlrd==2.0.2
+
+# Generation
+groq==1.7.0
