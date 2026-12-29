@@ -547,3 +547,39 @@ top k (0 if none); `precision` = relevant retrieved in top k / k; `recall` = rel
 retrieved in top k / total relevant; `ndcg` = graded DCG@k (`(2^grade - 1) / log2(rank + 1)`)
 divided by ideal DCG@k over the query's relevance map. Mode metrics average each metric
 across queries.
+
+## Session, history and streaming contract (not implemented)
+
+The current backend is stateless and exposes no session, conversation-history or streaming
+endpoints. `GET /api/v1/config` reports this explicitly:
+
+```json
+{
+  "streaming_supported": false,
+  "session_history_supported": false,
+  "workspace_scoping_supported": true
+}
+```
+
+The current frontend therefore:
+
+- Stores conversations (titles, messages, timestamps) in browser `localStorage` under
+  `pocket-rag:sessions:v1` and the active session id under `pocket-rag:active-session:v1`.
+- Uses each conversation's local session id as its `workspace_id`: uploads attach it as
+  `metadata.workspace_id` and document listing / chat requests filter on it.
+- Sends every `POST /api/v1/chat` request independently; no conversation history is sent
+  or persisted by the backend.
+- Reads one complete JSON `ChatResult` per chat request (no SSE/WebSocket streaming).
+
+If server-side sessions and streaming are added, the expected contract is:
+
+| Endpoint | Purpose |
+| --- | --- |
+| `POST /api/v1/sessions` | Create a session; returns `{ session_id, created_at }` |
+| `GET /api/v1/sessions/{session_id}` | Session metadata and messages |
+| `GET /api/v1/sessions/{session_id}/messages` | Message history for the session |
+| `DELETE /api/v1/sessions/{session_id}` | Delete the session, its messages and workspace documents |
+| `POST /api/v1/chat` (extended) | Accept optional `session_id`; apply conversation history and workspace scoping server-side |
+| Streaming chat (for example `POST /api/v1/chat/stream`) | Incremental answer events with the same final citations and sources; `streaming_supported` becomes `true` |
+
+None of these endpoints exist in the current backend; do not assume they return data.

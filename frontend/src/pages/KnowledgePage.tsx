@@ -70,17 +70,17 @@ export function KnowledgePage() {
     : `${documents.length} document${documents.length === 1 ? "" : "s"} in this workspace`
 
   return (
-    <div className="page-scroll">
+    <div className="glass-panel page-scroll">
       <div className="page-inner">
         <header className="page-head">
           <div className="min-w-0">
             <p className="page-eyebrow">Workspace</p>
-            <h1 className="page-title">Knowledge base</h1>
+            <h1 className="page-title">Documents</h1>
             <p className="page-subtitle">
               Files uploaded here belong to{" "}
               <strong className="font-medium text-paper">“{activeSession.title}”</strong> and only
-              this conversation can search them. Switch conversations in the sidebar to manage a
-              different workspace.
+              this conversation can search them. Open History in the top bar to switch
+              conversations and manage another workspace.
             </p>
           </div>
           <span

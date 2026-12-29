@@ -1,98 +1,111 @@
 import { Dialog } from "radix-ui"
 import { useCallback, useEffect, useState } from "react"
 
+import { ArchitecturePage } from "@/pages/ArchitecturePage"
 import { ChatPage } from "@/pages/ChatPage"
 import { KnowledgePage } from "@/pages/KnowledgePage"
-import { ContextPanel } from "@/components/layout/ContextPanel"
+import { SettingsPage } from "@/pages/SettingsPage"
+import { ConversationHistoryPanel } from "@/components/layout/ConversationHistoryPanel"
 import { Header } from "@/components/layout/Header"
 import { Sidebar } from "@/components/layout/Sidebar"
+import { LandingBackdrop } from "@/components/ui/landing-backdrop"
+import { useSessions } from "@/context/session-context"
 import { useMediaQuery } from "@/hooks/useMediaQuery"
 import { loadUiPreferences, saveUiPreferences, type UiPreferences } from "@/lib/prefs"
-import type { AppRoute } from "@/lib/router"
+import { ROUTES, ROUTE_TITLES, navigateTo, type WorkspaceRoute } from "@/lib/router"
 
 export interface AppLayoutProps {
-  route: Exclude<AppRoute, "landing">
+  route: WorkspaceRoute
 }
 
-/** App shell: sidebar (or drawer), header, routed page and contextual panel. */
+/**
+ * Workspace shell floating over the shared landing backdrop: thin top nav,
+ * translucent document sidebar (drawer on mobile), glass routed page and a
+ * right-hand conversation history drawer.
+ */
 export function AppLayout({ route }: AppLayoutProps) {
+  const { createNewSession } = useSessions()
   const [prefs, setPrefs] = useState<UiPreferences>(() => loadUiPreferences())
   const [sidebarDrawerOpen, setSidebarDrawerOpen] = useState(false)
-  const isDesktop = useMediaQuery("(min-width: 1024px)")
-  const isWide = useMediaQuery("(min-width: 1280px)")
-  const contextOpen = prefs.contextPanelOpen
+  const [historyOpen, setHistoryOpen] = useState(false)
+  const isInlineSidebar = useMediaQuery("(min-width: 768px)")
 
   useEffect(() => {
     saveUiPreferences(prefs)
   }, [prefs])
 
   useEffect(() => {
-    if (isDesktop) setSidebarDrawerOpen(false)
-  }, [isDesktop])
+    if (isInlineSidebar) setSidebarDrawerOpen(false)
+  }, [isInlineSidebar])
 
   useEffect(() => {
-    document.title =
-      route === "knowledge" ? "Knowledge base · Pocket-RAG" : "Chat · Pocket-RAG"
+    document.title = ROUTE_TITLES[route]
   }, [route])
 
   const toggleSidebar = useCallback(() => {
     setPrefs((prev) => ({ ...prev, sidebarCollapsed: !prev.sidebarCollapsed }))
   }, [])
 
-  const toggleContext = useCallback(() => {
-    setPrefs((prev) => ({ ...prev, contextPanelOpen: !prev.contextPanelOpen }))
-  }, [])
-
-  const closeContext = useCallback(() => {
-    setPrefs((prev) => ({ ...prev, contextPanelOpen: false }))
-  }, [])
+  const handleNewChat = useCallback(() => {
+    createNewSession()
+    navigateTo(ROUTES.chat)
+    setHistoryOpen(false)
+    setSidebarDrawerOpen(false)
+  }, [createNewSession])
 
   const focusMain = () => {
-    const main = document.getElementById("main-content")
-    main?.focus()
+    document.getElementById("main-content")?.focus()
   }
 
-  const contextAsDrawer = route === "chat" && contextOpen && !isWide
-  const contextInline = route === "chat" && contextOpen && isWide
+  const collapsed = isInlineSidebar && prefs.sidebarCollapsed
 
   return (
-    <>
+    <div className="app">
       <button type="button" className="skip-link" onClick={focusMain}>
         Skip to content
       </button>
 
+      <div className="app-backdrop" aria-hidden="true">
+        <LandingBackdrop />
+      </div>
+
+      <Header
+        route={route}
+        onOpenSidebar={() => setSidebarDrawerOpen(true)}
+        onOpenHistory={() => setHistoryOpen(true)}
+        onNewChat={handleNewChat}
+      />
+
       <div className="app-shell">
-        {isDesktop ? (
-          <Sidebar route={route} collapsed={prefs.sidebarCollapsed} onToggleCollapsed={toggleSidebar} />
-        ) : null}
+        <div
+          className={`app-body${collapsed ? " app-body--sidebar-collapsed" : ""}`}
+        >
+          {isInlineSidebar ? (
+            <Sidebar
+              collapsed={collapsed}
+              onToggleCollapsed={toggleSidebar}
+            />
+          ) : null}
 
-        <div className="app-main">
-          <Header
-            route={route}
-            contextOpen={contextOpen}
-            onOpenSidebar={() => setSidebarDrawerOpen(true)}
-            onToggleContext={toggleContext}
-          />
-
-          <main id="main-content" className="app-content" tabIndex={-1}>
-            {route === "chat" ? <ChatPage /> : <KnowledgePage />}
-            {contextInline ? <ContextPanel variant="inline" onClose={closeContext} /> : null}
+          <main id="main-content" className="app-main" tabIndex={-1}>
+            {route === "chat" ? <ChatPage /> : null}
+            {route === "knowledge" ? <KnowledgePage /> : null}
+            {route === "architecture" ? <ArchitecturePage /> : null}
+            {route === "settings" ? <SettingsPage /> : null}
           </main>
         </div>
       </div>
 
-      {/* Mobile / tablet navigation drawer */}
-      <Dialog.Root open={!isDesktop && sidebarDrawerOpen} onOpenChange={setSidebarDrawerOpen}>
+      {/* Mobile document sidebar drawer */}
+      <Dialog.Root open={!isInlineSidebar && sidebarDrawerOpen} onOpenChange={setSidebarDrawerOpen}>
         <Dialog.Portal>
           <Dialog.Overlay className="dialog-overlay" />
           <Dialog.Content
-            className="drawer-content drawer-content--left"
+            className="drawer-content drawer-content--left drawer-content--glass"
             aria-describedby={undefined}
-            aria-label="Navigation and conversation history"
           >
-            <Dialog.Title className="sr-only">Navigation and conversation history</Dialog.Title>
+            <Dialog.Title className="sr-only">Documents</Dialog.Title>
             <Sidebar
-              route={route}
               mobile
               onClose={() => setSidebarDrawerOpen(false)}
               onNavigate={() => setSidebarDrawerOpen(false)}
@@ -101,20 +114,19 @@ export function AppLayout({ route }: AppLayoutProps) {
         </Dialog.Portal>
       </Dialog.Root>
 
-      {/* Context drawer below 1280px */}
-      <Dialog.Root open={contextAsDrawer} onOpenChange={(open) => (open ? undefined : closeContext())}>
+      {/* Conversation history drawer */}
+      <Dialog.Root open={historyOpen} onOpenChange={setHistoryOpen}>
         <Dialog.Portal>
           <Dialog.Overlay className="dialog-overlay" />
           <Dialog.Content
-            className="drawer-content drawer-content--right"
+            className="drawer-content drawer-content--right drawer-content--glass"
             aria-describedby={undefined}
-            aria-label="Conversation context"
           >
-            <Dialog.Title className="sr-only">Conversation context</Dialog.Title>
-            <ContextPanel variant="drawer" onClose={closeContext} />
+            <Dialog.Title className="sr-only">Conversation history</Dialog.Title>
+            <ConversationHistoryPanel onClose={() => setHistoryOpen(false)} />
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
-    </>
+    </div>
   )
 }

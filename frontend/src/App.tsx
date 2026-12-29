@@ -6,7 +6,7 @@ import { ChatProvider } from "@/context/ChatProvider"
 import { DocumentsProvider } from "@/context/DocumentsProvider"
 import { SessionProvider } from "@/context/SessionProvider"
 import { ToastProvider } from "@/context/ToastProvider"
-import { useHashRoute } from "@/lib/router"
+import { useHashRoute, type WorkspaceRoute } from "@/lib/router"
 
 function Landing() {
   return (
@@ -23,7 +23,7 @@ function Landing() {
   )
 }
 
-function Workspace({ route }: { route: "chat" | "knowledge" }) {
+function Workspace({ route }: { route: WorkspaceRoute }) {
   return (
     <BackendProvider>
       <SessionProvider>
