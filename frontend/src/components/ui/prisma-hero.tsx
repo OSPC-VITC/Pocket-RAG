@@ -115,11 +115,6 @@ export const WordsPullUpMultiStyle = ({
 }
 
 /* ---------------- Hero ---------------- */
-const navItems = [
-  { label: "Overview", href: "#overview" },
-  { label: "Features", href: "#features" },
-] as const
-
 export interface PrismaHeroProps {
   /** Short product pitch shown beside the headline. */
   description?: string
@@ -154,24 +149,6 @@ const PrismaHero = ({
     >
       <div className="relative flex min-h-[calc(100svh-1rem)] w-full flex-col overflow-hidden rounded-2xl bg-ink-raised sm:min-h-[calc(100svh-1.5rem)] md:rounded-hero">
         <LandingBackdrop />
-
-        {/* Navbar */}
-        <nav
-          aria-label="Primary"
-          className="absolute left-1/2 top-0 z-20 -translate-x-1/2"
-        >
-          <div className="flex items-center gap-3 rounded-b-2xl bg-ink px-4 sm:gap-6 md:gap-10 md:rounded-b-3xl md:px-8">
-            {navItems.map((item) => (
-              <a
-                key={item.label}
-                href={item.href}
-                className="inline-flex min-h-12 items-center whitespace-nowrap text-xs text-paper/80 transition-colors duration-150 hover:text-paper focus-visible:text-paper focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus sm:text-sm"
-              >
-                {item.label}
-              </a>
-            ))}
-          </div>
-        </nav>
 
         {/* Hero content */}
         <div className="relative z-10 flex flex-1 flex-col justify-end px-4 pb-4 pt-24 sm:px-6 sm:pb-6 md:px-10 md:pb-8">
