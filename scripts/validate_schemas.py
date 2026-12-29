@@ -19,6 +19,7 @@ import importlib
 import inspect
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -69,9 +70,54 @@ def iter_files(suffixes: set[str]) -> list[Path]:
     return files
 
 
+def strip_jsonc(text: str) -> str:
+    """Strip comments and trailing commas from JSONC (e.g. tsconfig files)."""
+    out: list[str] = []
+    index = 0
+    length = len(text)
+    in_string = False
+    while index < length:
+        char = text[index]
+        if in_string:
+            out.append(char)
+            if char == "\\" and index + 1 < length:
+                out.append(text[index + 1])
+                index += 2
+                continue
+            if char == '"':
+                in_string = False
+            index += 1
+            continue
+        if char == '"':
+            in_string = True
+            out.append(char)
+            index += 1
+            continue
+        if char == "/" and index + 1 < length:
+            next_char = text[index + 1]
+            if next_char == "/":
+                index += 2
+                while index < length and text[index] not in "\r\n":
+                    index += 1
+                continue
+            if next_char == "*":
+                index += 2
+                while index + 1 < length and not (
+                    text[index] == "*" and text[index + 1] == "/"
+                ):
+                    index += 1
+                index = index + 2 if index + 1 < length else length
+                continue
+        out.append(char)
+        index += 1
+    return re.sub(r",(\s*[}\]])", r"\1", "".join(out))
+
+
 def load_document(path: Path, yaml_module: Any) -> Any:
     text = path.read_text(encoding="utf-8")
     if path.suffix.lower() == ".json":
+        if path.name.startswith("tsconfig"):
+            text = strip_jsonc(text)
         return json.loads(text)
     documents = list(yaml_module.safe_load_all(text))
     return documents[0] if len(documents) == 1 else documents
