@@ -1,6 +1,5 @@
 import {
   ArrowUp,
-  Library,
   LoaderCircle,
   Paperclip,
   SlidersHorizontal,
@@ -23,7 +22,7 @@ export interface ChatInputProps {
 
 /**
  * Bottom-anchored glass composer. Enter sends, Shift+Enter inserts a newline,
- * and the toolbar exposes real document upload, documents and settings routes.
+ * and the toolbar exposes real document upload and settings routes.
  */
 export function ChatInput({
   sessionId,
@@ -143,14 +142,6 @@ export function ChatInput({
             >
               <Paperclip className="size-[1.05rem]" aria-hidden="true" />
             </button>
-            <a
-              href={ROUTES.knowledge}
-              className="composer__tool"
-              aria-label="Open documents"
-              title="Documents"
-            >
-              <Library className="size-[1.05rem]" aria-hidden="true" />
-            </a>
             <a
               href={ROUTES.settings}
               className="composer__tool"

@@ -1,5 +1,4 @@
 import {
-  Boxes,
   History,
   Menu,
   MessageSquare,
@@ -24,7 +23,6 @@ interface TabDefinition {
 const TABS: TabDefinition[] = [
   { route: "chat", label: "Chat", href: ROUTES.chat, icon: MessageSquare },
   { route: "knowledge", label: "Documents", href: ROUTES.knowledge, icon: FileText },
-  { route: "architecture", label: "Architecture", href: ROUTES.architecture, icon: Boxes },
   { route: "settings", label: "Settings", href: ROUTES.settings, icon: Settings2 },
 ]
 

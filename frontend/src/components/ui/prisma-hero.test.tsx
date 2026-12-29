@@ -15,28 +15,14 @@ describe("PrismaHero", () => {
     expect(cta).toHaveAttribute("href", "#/app")
   })
 
-  it("limits primary navigation to Overview and Features anchors", () => {
+  it("renders no extra navigation or section links beyond the Get Started CTA", () => {
     render(<PrismaHero />)
 
-    const nav = screen.getByRole("navigation", { name: "Primary" })
-    expect(nav).toBeInTheDocument()
-
+    expect(screen.queryByRole("navigation")).not.toBeInTheDocument()
     const links = screen.getAllByRole("link")
-    const navLabels = Array.from(
-      nav.querySelectorAll("a"),
-      (link) => link.textContent,
-    )
-    expect(navLabels).toEqual(["Overview", "Features"])
-    expect(links.filter((link) => link.closest("nav"))).toHaveLength(2)
-
-    expect(screen.getByRole("link", { name: "Overview" })).toHaveAttribute(
-      "href",
-      "#overview",
-    )
-    expect(screen.getByRole("link", { name: "Features" })).toHaveAttribute(
-      "href",
-      "#features",
-    )
+    expect(links).toHaveLength(1)
+    expect(links[0]).toHaveTextContent(/get started/i)
+    expect(screen.queryByRole("link", { name: /overview|features/i })).not.toBeInTheDocument()
   })
 
   it("accepts custom copy and CTA props", () => {

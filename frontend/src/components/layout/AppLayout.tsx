@@ -1,7 +1,6 @@
 import { Dialog } from "radix-ui"
 import { useCallback, useEffect, useState } from "react"
 
-import { ArchitecturePage } from "@/pages/ArchitecturePage"
 import { ChatPage } from "@/pages/ChatPage"
 import { KnowledgePage } from "@/pages/KnowledgePage"
 import { SettingsPage } from "@/pages/SettingsPage"
@@ -90,7 +89,6 @@ export function AppLayout({ route }: AppLayoutProps) {
           <main id="main-content" className="app-main" tabIndex={-1}>
             {route === "chat" ? <ChatPage /> : null}
             {route === "knowledge" ? <KnowledgePage /> : null}
-            {route === "architecture" ? <ArchitecturePage /> : null}
             {route === "settings" ? <SettingsPage /> : null}
           </main>
         </div>

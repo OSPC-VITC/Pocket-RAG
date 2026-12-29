@@ -17,11 +17,8 @@ function describeChatError(error: unknown): MessageError {
   } else if (apiError.code === "network_error") {
     message = `${apiError.message} Check that the backend is running.`
   } else if (apiError.code === "guardrail_blocked") {
-    const reason =
-      typeof apiError.details?.reason === "string" && apiError.details.reason !== "ok"
-        ? ` (${apiError.details.reason})`
-        : ""
-    message = `${apiError.message}${reason}`
+    // Backend guardrail messages are already user-facing refusals.
+    message = apiError.message
   }
   return {
     message,
