@@ -34,6 +34,7 @@ from tests.helpers import (
 EXPECTED_PATHS = {
     "/health",
     "/health/ready",
+    "/api/v1/config",
     "/api/v1/ingest",
     "/api/v1/ingest/batch",
     "/api/v1/documents",
@@ -259,6 +260,43 @@ def test_ingest_all_formats_metadata_duplicate_and_listing(make_api) -> None:
         assert dup_body["chunk_count"] == dup_body["document"]["chunk_count"]
         assert duplicate.headers["X-Request-ID"]
         assert client.get("/api/v1/documents").json()["total"] == 7
+
+
+def test_public_config_and_workspace_scoped_documents(make_api) -> None:
+    app, container = make_api()
+    with TestClient(app) as client:
+        config = client.get("/api/v1/config")
+        assert config.status_code == 200
+        body = config.json()
+        assert body["max_upload_size_bytes"] == container.settings.upload_size_bytes
+        assert body["max_batch_files"] == 20
+        assert body["max_query_length"] == container.settings.input_max_length
+        assert ".pdf" in body["allowed_extensions"]
+        assert body["workspace_scoping_supported"] is True
+        assert "groq_api_key" not in config.text.lower()
+
+        shared_text = make_text()
+        first = _upload(client, "shared.txt", shared_text, metadata={"workspace_id": "ws-a"})
+        second = _upload(client, "shared.txt", shared_text, metadata={"workspace_id": "ws-b"})
+        assert first.status_code == 201, first.text
+        assert second.status_code == 201, second.text
+        first_id = first.json()["document"]["document_id"]
+        second_id = second.json()["document"]["document_id"]
+        assert first_id != second_id
+
+        duplicate = _upload(client, "copy.txt", shared_text, metadata={"workspace_id": "ws-a"})
+        assert duplicate.status_code == 200
+        assert duplicate.json()["status"] == "duplicate"
+        assert duplicate.json()["document"]["document_id"] == first_id
+
+        ws_a = client.get("/api/v1/documents", params={"workspace_id": "ws-a"}).json()
+        ws_b = client.get("/api/v1/documents", params={"workspace_id": "ws-b"}).json()
+        ws_missing = client.get("/api/v1/documents", params={"workspace_id": "ws-c"}).json()
+        assert ws_a["total"] == 1 and [d["document_id"] for d in ws_a["items"]] == [first_id]
+        assert ws_b["total"] == 1 and [d["document_id"] for d in ws_b["items"]] == [second_id]
+        assert ws_missing["total"] == 0 and ws_missing["items"] == []
+        assert client.get("/api/v1/documents").json()["total"] == 2
+        assert client.get("/api/v1/documents", params={"workspace_id": ""}).status_code == 422
 
 
 def test_ingest_validation_errors(make_api) -> None:

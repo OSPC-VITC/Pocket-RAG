@@ -170,7 +170,12 @@ class IngestionPipeline:
 
         if self.settings.duplicate_detection_enabled:
             existing = self.metadata_storage.find_by_content_hash(validated.content_hash)
-            if existing is not None:
+            # Deduplicate only inside the same knowledge workspace. Identical files
+            # uploaded to different workspaces must stay isolated from each other.
+            same_workspace = existing is not None and (existing.metadata or {}).get(
+                "workspace_id"
+            ) == user_metadata.get("workspace_id")
+            if existing is not None and same_workspace:
                 timings["total_ms"] = round((time.perf_counter() - started_all) * 1000, 3)
                 logger.info(
                     "ingestion.duplicate_skipped",

@@ -128,13 +128,30 @@ class MetadataStorage:
             row = conn.execute("SELECT * FROM documents WHERE content_hash = ?", (content_hash,)).fetchone()
         return self._row_to_record(row) if row else None
 
-    def list_documents(self, limit: int = 50, offset: int = 0) -> tuple[list[DocumentRecord], int]:
-        """Return a page of document records and the total count."""
+    def list_documents(
+        self,
+        limit: int = 50,
+        offset: int = 0,
+        workspace_id: str | None = None,
+    ) -> tuple[list[DocumentRecord], int]:
+        """Return a page of document records and the total count.
+
+        When ``workspace_id`` is given, only records whose metadata carries that
+        ``workspace_id`` are counted and returned.
+        """
+        where = ""
+        params: list[object] = []
+        if workspace_id is not None:
+            where = " WHERE json_extract(metadata_json, '$.workspace_id') = ?"
+            params.append(workspace_id)
         with self._connection() as conn:
-            total = int(conn.execute("SELECT COUNT(*) FROM documents").fetchone()[0])
+            total = int(
+                conn.execute(f"SELECT COUNT(*) FROM documents{where}", params).fetchone()[0]
+            )
             rows = conn.execute(
-                "SELECT * FROM documents ORDER BY upload_time DESC, document_id ASC LIMIT ? OFFSET ?",
-                (limit, offset),
+                f"SELECT * FROM documents{where} "
+                "ORDER BY upload_time DESC, document_id ASC LIMIT ? OFFSET ?",
+                (*params, limit, offset),
             ).fetchall()
         return [self._row_to_record(row) for row in rows], total
 

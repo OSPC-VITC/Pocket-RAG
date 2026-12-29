@@ -13,7 +13,7 @@ from app.api.middleware import (
     RequestContextMiddleware,
     SecurityHeadersMiddleware,
 )
-from app.api.routes import chat, documents, evaluation, health, ingestion, retrieval
+from app.api.routes import chat, config, documents, evaluation, health, ingestion, retrieval
 from app.config import Settings
 from app.dependencies import AppContainer
 from app.lifespan import lifespan
@@ -27,6 +27,7 @@ API_DESCRIPTION = (
 
 OPENAPI_TAGS = [
     {"name": "health", "description": "Liveness and readiness probes."},
+    {"name": "config", "description": "Public client limits and capabilities."},
     {"name": "ingestion", "description": "Single and batch document ingestion."},
     {"name": "documents", "description": "Document metadata, deletion and reindexing."},
     {"name": "retrieval", "description": "Semantic, BM25 and hybrid retrieval with optional reranking."},
@@ -73,6 +74,7 @@ def create_app(
     app.include_router(health.router)
     prefix = resolved_settings.api_v1_prefix
     for router in (
+        config.router,
         ingestion.router,
         documents.router,
         retrieval.router,
