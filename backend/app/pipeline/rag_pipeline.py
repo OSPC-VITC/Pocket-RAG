@@ -10,6 +10,12 @@ from app.config import Settings
 from app.generation.generation_service import GenerationService
 from app.guardrails.context_guard import ContextGuard, ContextGuardResult
 from app.guardrails.input_guard import InputGuard
+from app.guardrails.intent_guard import (
+    MIXED_OUT_OF_SCOPE_MESSAGE,
+    OUT_OF_SCOPE_MESSAGE,
+    IntentGuard,
+    IntentResult,
+)
 from app.guardrails.keyword_guard import KeywordGuard
 from app.guardrails.models import GuardrailDecision
 from app.guardrails.output_guard import NO_CONTEXT_ANSWER, OutputGuard
@@ -71,11 +77,13 @@ class RAGPipeline:
         context_guard: ContextGuard,
         generation_service: GenerationService,
         output_guard: OutputGuard,
+        intent_guard: IntentGuard | None = None,
         metrics: MetricsRegistry | None = None,
     ) -> None:
         self.settings = settings
         self.retrieval_service = retrieval_service
         self.input_guard = input_guard
+        self.intent_guard = intent_guard or IntentGuard()
         self.keyword_guard = keyword_guard
         self.context_guard = context_guard
         self.generation_service = generation_service
@@ -115,6 +123,69 @@ class RAGPipeline:
                 citations.append(_citation_from_chunk(chunk))
         return citations
 
+    def _chat_conversation(
+        self,
+        query: str,
+        trace: Trace,
+        guard_decisions: list[GuardrailDecision],
+        intent: IntentResult,
+    ) -> ChatResult:
+        """Answer a basic conversation turn through the LLM without retrieval."""
+        with trace.span("generation"):
+            generation_outcome = self.generation_service.generate_conversation(query)
+        with trace.span("output_validation"):
+            output_result = self.output_guard.validate_conversation_output(
+                generation_outcome.answer,
+                parse_error=generation_outcome.parse_error,
+            )
+        guard_decisions.append(output_result.decision)
+
+        fallback: str | None = None
+        if output_result.fallback_used:
+            fallback = output_result.decision.reason
+            self._increment("chat_fallbacks_total", reason="conversation_output_guard")
+
+        generation_metadata = {
+            "provider": generation_outcome.provider,
+            "model": generation_outcome.model,
+            "parsed": generation_outcome.parsed,
+            "parse_error": generation_outcome.parse_error,
+            "usage": generation_outcome.usage.model_dump(),
+            "latency_ms": generation_outcome.latency_ms,
+            "attempts": generation_outcome.attempts,
+            "finish_reason": generation_outcome.finish_reason,
+        }
+        metadata = {
+            "prompt_version": self.generation_service.system_guard.conversation_prompt_version,
+            "intent": {"category": intent.category, "signals": intent.signals},
+            "retrieval": None,
+            "context": None,
+            "generation": generation_metadata,
+            "guardrails": [decision.model_dump() for decision in guard_decisions],
+            "fallback": fallback,
+            "trace": trace.to_dict(),
+        }
+        logger.info(
+            "chat.completed",
+            extra={
+                "mode": "conversation",
+                "intent": intent.category,
+                "context_count": 0,
+                "citation_count": 0,
+                "fallback": fallback,
+                "grounded": False,
+                "total_ms": trace.duration_ms,
+            },
+        )
+        return ChatResult(
+            answer=output_result.answer.answer,
+            citations=[],
+            sources=[],
+            insufficient_context=False,
+            grounded=False,
+            metadata=metadata,
+        )
+
     def chat(
         self,
         query: str,
@@ -150,6 +221,32 @@ class RAGPipeline:
                 reason=keyword_decision.reason,
             )
 
+        intent = self.intent_guard.classify(query)
+        if not intent.allowed:
+            self._increment("guardrail_blocks_total", guardrail="intent_guard")
+            logger.info(
+                "chat.blocked",
+                extra={
+                    "guardrail": "intent_guard",
+                    "reason": "out_of_scope_query",
+                    "intent": intent.category,
+                    "signals": intent.signals,
+                },
+            )
+            message = (
+                MIXED_OUT_OF_SCOPE_MESSAGE
+                if intent.conversational_parts
+                else OUT_OF_SCOPE_MESSAGE
+            )
+            raise GuardrailViolationError(
+                message,
+                guardrail="input_guard",
+                reason="out_of_scope_query",
+            )
+
+        if intent.category == "basic_conversation":
+            return self._chat_conversation(query, trace, guard_decisions, intent)
+
         with trace.span("retrieval"):
             retrieval_outcome = self.retrieval_service.retrieve(
                 query, mode=mode, top_k=top_k, filters=filters, rerank=rerank
@@ -183,6 +280,7 @@ class RAGPipeline:
                 grounded=False,
                 metadata={
                     "prompt_version": self.generation_service.system_guard.prompt_version,
+                    "intent": {"category": intent.category, "signals": intent.signals},
                     "retrieval": self._retrieval_metadata(retrieval_outcome),
                     "context": self._context_metadata(context_result),
                     "generation": None,
@@ -228,6 +326,7 @@ class RAGPipeline:
         }
         metadata = {
             "prompt_version": self.generation_service.system_guard.prompt_version,
+            "intent": {"category": intent.category, "signals": intent.signals},
             "retrieval": self._retrieval_metadata(retrieval_outcome),
             "context": self._context_metadata(context_result),
             "generation": generation_metadata,

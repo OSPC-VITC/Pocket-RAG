@@ -389,9 +389,33 @@ curl -X POST http://localhost:8000/api/v1/chat \
   -d '{"query":"How many annual leave days do employees get?"}'
 ```
 
+Intent routing (`IntentGuard`) runs after the input and keyword guards:
+
+- Only two intent categories are permitted: `basic_conversation` (greetings,
+  acknowledgements, thanks, small talk, farewells) and `document_query` (questions,
+  summaries, explanations, extraction, comparison, analysis, structure/metadata about
+  uploaded documents). Keyword matching remains a supplementary configurable layer and
+  is not the sole classifier.
+- `basic_conversation` turns go directly to the LLM with a dedicated restricted
+  conversation system prompt and **no retrieval**. They return `200 OK` with
+  `citations=[]`, `sources=[]`, `grounded=false`, `insufficient_context=false`, and
+  `metadata.intent.category="basic_conversation"`; `metadata.retrieval` and
+  `metadata.context` are `null`, and the output guard rejects document claims or
+  citations from the model.
+- `document_query` turns use the unchanged full RAG pipeline (hybrid retrieval, context
+  budgeting, grounded prompt, citation/output validation). A leading or trailing
+  greeting does not change this.
+- Out-of-scope requests (general knowledge, coding/programming/debugging/tutorials,
+  unrelated content creation, or requests explicitly unrelated to documents), mixed
+  greeting + unrelated requests, and prompt-injection/override attempts are refused with
+  `400 guardrail_blocked` using `details.guardrail` and `details.reason`
+  (`out_of_scope_query` for out-of-scope intent, `prompt_injection_detected` for input
+  guard injection matches). Mixed greeting + unrelated requests include a brief greeting
+  in the refusal message. No retrieval or LLM call is made for blocked requests.
+
 Behavior:
 
-- Input/keyword guard block → `400 guardrail_blocked` with `details.guardrail` and
+- Input/keyword/intent guard block → `400 guardrail_blocked` with `details.guardrail` and
   `details.reason`.
 - Insufficient/missing relevant context → `200 OK` with deterministic no-context answer,
   `insufficient_context=true`, `grounded=false`, empty `citations`/`sources`, and no LLM
@@ -439,6 +463,7 @@ Response (`ChatResult`):
   "grounded": true,
   "metadata": {
     "prompt_version": "1.0.0",
+    "intent": {"category": "document_query", "signals": ["document_reference", "document_task"]},
     "retrieval": {"mode": "hybrid", "reranked": true, "rerank_model": "...", "rerank_error": null, "counts": {}, "timings_ms": {}},
     "context": {"kept_count": 1, "dropped_count": 0, "estimated_tokens": 42, "truncated": false, "sanitized_count": 0},
     "generation": {
