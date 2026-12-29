@@ -1,53 +1,43 @@
 # Pocket-RAG
 
-Pocket-RAG is a lightweight, stateless retrieval-augmented generation (RAG) project
+**Pocket-RAG** is a lightweight, stateless retrieval-augmented generation (RAG) project
 organized as a Python FastAPI backend (`backend/`) and a TypeScript React frontend
-(`frontend/`). The repository also includes CI/CD workflows, Dependabot, and a
-schema-validation script.
+(`frontend/`). The repository includes CI/CD workflows, Dependabot, schema validation,
+and comprehensive documentation for both contributors and AI coding agents.
 
-> **Current status:** the FastAPI backend is implemented under `backend/`: ingestion for
-> PDF/DOCX/TXT/MD/CSV/XLSX/XLS, preprocessing, chunking, Sentence Transformers embeddings,
-> ChromaDB (default) or Supabase pgvector storage, persistent BM25, hybrid RRF retrieval,
-> CrossEncoder reranking, retrieval evaluation (MRR/Precision/Recall/NDCG), Groq answer
-> generation with guardrails, observability, tests and docs. The frontend app is
-> scaffolded under `frontend/` with a landing hero; it is not yet wired to the API.
+---
 
-## Features
+## Key Features
 
-- **Backend RAG service** (`backend/app/`): document ingestion and rollback-safe indexing,
-  hybrid retrieval (semantic + persistent BM25 via RRF), cross-encoder reranking with
-  fail-open fallback, versioned grounded prompts, multi-layer guardrails, and stateless
-  `/chat` with citations.
-- **Provider abstraction**: ChromaDB local persistence by default; optional
-  PostgreSQL/Supabase pgvector provider with SQL migration.
-- **Evaluation**: inline or file-based labelled datasets across `semantic`, `bm25`,
-  `hybrid`, and `hybrid_reranked` modes with MRR, Precision, Recall and NDCG at configurable k.
-- **Safe by default**: no hardcoded secrets, `.env` git-ignored, `.env.example` templates,
-  sanitized error envelopes, request IDs, security headers, CORS allowlist, body-size limit
-  and in-memory rate limiting.
-- **Pocket-RAG landing hero** (`frontend/src/components/ui/prisma-hero.tsx`): full-viewport
-  video/photo backdrop, animated serif wordmark, responsive layout, keyboard-accessible
-  navigation and CTA, reduced-motion support and mobile-friendly poster image.
-- **CI**: `Frontend CI`, `Backend CI`, and `Schema Validation` GitHub Actions workflows on
-  pushes and pull requests to `main`.
-- **Pinned dependencies** in `backend/requirements.txt` (runtime) and
-  `backend/requirements-dev.txt` (tests/lint/type-check/schema validation).
-- **Weekly Dependabot updates** for Python (`pip`), frontend (`npm`) and GitHub Actions.
+| Layer | Capabilities |
+| --- | --- |
+| **Backend RAG service** (`backend/app/`) | Document ingestion and rollback-safe indexing; hybrid retrieval (semantic + persistent BM25 via RRF); CrossEncoder reranking with fail-open fallback; versioned grounded prompts; multi-layer guardrails; stateless `/chat` with citations |
+| **Provider abstraction** | ChromaDB local persistence by default; optional PostgreSQL/Supabase pgvector provider with SQL migration |
+| **Evaluation** | Inline or file-based labelled datasets across `semantic`, `bm25`, `hybrid`, and `hybrid_reranked` modes with MRR, Precision, Recall and NDCG at configurable k |
+| **Safety by default** | No hardcoded secrets, `.env` git-ignored, `.env.example` templates, sanitized error envelopes, request IDs, security headers, CORS allowlist, body-size limit and in-memory rate limiting |
+| **Frontend landing hero** (`frontend/src/components/ui/prisma-hero.tsx`) | Full-viewport video/photo backdrop, animated serif wordmark, responsive layout, keyboard-accessible navigation and CTA, reduced-motion support and mobile-friendly poster image |
+| **CI** | `Frontend CI`, `Backend CI`, and `Schema Validation` GitHub Actions workflows on pushes and pull requests to `main` |
+| **Pinned dependencies** | `backend/requirements.txt` (runtime) and `backend/requirements-dev.txt` (tests/lint/type-check/schema validation) |
+| **Weekly Dependabot updates** | Python (`pip`), frontend (`npm`) and GitHub Actions |
 
-## Tech stack
+---
+
+## Tech Stack
 
 | Layer | Stack / tooling | Notes |
 | --- | --- | --- |
-| Backend runtime | Python 3.13, FastAPI, Uvicorn, Pydantic v2, pydantic-settings | Pinned in `backend/requirements.txt` |
-| RAG stack | Sentence Transformers, ChromaDB, rank-bm25, Groq SDK, psycopg (pgvector) | Providers selected via env |
-| Document parsing | PyMuPDF, python-docx, pandas + openpyxl/xlrd | PDF, DOCX, TXT/MD, CSV, XLSX, XLS |
-| Backend persistence | SQLite metadata + local file storage + persistent JSON BM25 + Chroma/pgvector | No SQLAlchemy/Alembic; raw parameterized SQL |
-| Backend dev tools | pytest, pytest-asyncio, httpx, ruff, mypy | Pinned in `backend/requirements-dev.txt` |
-| Frontend | React 19, Vite 8, TypeScript 7, Tailwind CSS v4 (`@tailwindcss/vite`), shadcn/ui (`radix-nova`), framer-motion, lucide-react | `frontend/`, npm 11, Node.js 24 |
-| Frontend fonts | Geist Variable (UI/body), Instrument Serif (display) | Self-hosted via `@fontsource` packages |
-| Frontend tooling | oxlint, Vitest 5, Testing Library, jsdom | `npm run lint`, `typecheck`, `test`, `build` |
-| Schema validation | `scripts/validate_schemas.py`, jsonschema, openapi-spec-validator, PyYAML, `tsc --noEmit` | Auto-skips missing artifacts |
-| CI/CD & deps | GitHub Actions, Dependabot | `.github/workflows/ci.yml`, `.github/dependabot.yml` |
+| **Backend runtime** | Python 3.13, FastAPI, Uvicorn, Pydantic v2, pydantic-settings | Pinned in `backend/requirements.txt` |
+| **RAG stack** | Sentence Transformers, ChromaDB, rank-bm25, Groq SDK, psycopg (pgvector) | Providers selected via env |
+| **Document parsing** | PyMuPDF, python-docx, pandas + openpyxl/xlrd | PDF, DOCX, TXT/MD, CSV, XLSX, XLS |
+| **Backend persistence** | SQLite metadata + local file storage + persistent JSON BM25 + Chroma/pgvector | No SQLAlchemy/Alembic; raw parameterized SQL |
+| **Backend dev tools** | pytest, pytest-asyncio, httpx, ruff, mypy | Pinned in `backend/requirements-dev.txt` |
+| **Frontend** | React 19, Vite 8, TypeScript 7, Tailwind CSS v4 (`@tailwindcss/vite`), shadcn/ui (`radix-nova`), framer-motion, lucide-react | `frontend/`, npm 11, Node.js 24 |
+| **Frontend fonts** | Geist Variable (UI/body), Instrument Serif (display) | Self-hosted via `@fontsource` packages |
+| **Frontend tooling** | oxlint, Vitest 5, Testing Library, jsdom | `npm run lint`, `typecheck`, `test`, `build` |
+| **Schema validation** | `scripts/validate_schemas.py`, jsonschema, openapi-spec-validator, PyYAML, `tsc --noEmit` | Auto-skips missing artifacts |
+| **CI/CD & deps** | GitHub Actions, Dependabot | `.github/workflows/ci.yml`, `.github/dependabot.yml` |
+
+---
 
 ## Architecture
 
@@ -73,7 +63,9 @@ Detailed backend documentation lives in `backend/`:
 - [`backend/TODO.md`](backend/TODO.md) — known limitations and future work
 - [`backend/evaluation/datasets/README.md`](backend/evaluation/datasets/README.md) — evaluation dataset format
 
-## Repository structure
+---
+
+## Repository Structure
 
 ```text
 Pocket-RAG/
@@ -119,16 +111,20 @@ Pocket-RAG/
 └── README.md
 ```
 
+---
+
 ## Prerequisites
 
 - **Git**
-- **Python 3.13** recommended (pinned dependencies require Python ≥ 3.11; CI uses 3.13).
-- **Node.js 24** with **npm 11** (frontend; CI uses Node 24 and `npm ci`).
+- **Python 3.13** recommended (pinned dependencies require Python ≥ 3.11; CI uses 3.13)
+- **Node.js 24** with **npm 11** (frontend; CI uses Node 24 and `npm ci`)
 - No database server or credentials are required for the default local setup (ChromaDB,
   SQLite and local files). `GROQ_API_KEY` is needed only for grounded LLM answers via
   `/api/v1/chat`. Supabase/pgvector is optional.
 
-## Local setup
+---
+
+## Local Setup
 
 ### 1. Create a virtual environment
 
@@ -171,7 +167,7 @@ cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env
 ```
 
-`.gitignore` ignores `.env` and `.env.*` everywhere while keeping `.env.example` tracked.
+`.gitignore` ignores `.env` and `.env.*` everywhere while keeping `.env.example` edited.
 Edit `backend/.env` for local values; never commit real secrets. Full variable reference:
 [`backend/CONFIGURATION.md`](backend/CONFIGURATION.md).
 
@@ -247,7 +243,9 @@ npx shadcn@latest add button
 New components land in `frontend/src/components/ui/` and use the project's Tailwind v4 +
 CSS-variable theme.
 
-## Running tests and CI checks
+---
+
+## Running Tests and CI Checks
 
 With the root virtualenv activated.
 
@@ -294,10 +292,10 @@ independent jobs:
 | **Schema Validation** | Installs `backend/requirements-dev.txt` and runs `python scripts/validate_schemas.py`: parses all JSON/YAML, validates OpenAPI documents with `openapi-spec-validator`, checks JSON Schema definitions with `jsonschema`, imports Pydantic models and generates JSON Schema, and checks Alembic migrations if present. Also type-checks the frontend when `frontend/package.json` + `frontend/tsconfig.json` exist. |
 
 All jobs have read-only repository permissions and cancel superseded runs on the same ref.
-Backend CI now runs the full backend lint/type-check/test steps against the checked-in
-application and tests.
 
-## Dependency management
+---
+
+## Dependency Management
 
 - **Python:** exact pins in `backend/requirements.txt` (runtime) and
   `backend/requirements-dev.txt` (dev tools; includes `-r requirements.txt`). To update,
@@ -314,7 +312,9 @@ Frontend package manager is npm. If the frontend switches to pnpm or yarn, updat
 frontend CI install commands, the Dependabot ecosystem config, and commit the corresponding
 lockfile.
 
-## Deployment notes
+---
+
+## Deployment Notes
 
 - No deployment workflow, container image or hosting config is present in this repository
   yet; CI only builds, validates and tests.
@@ -326,11 +326,41 @@ lockfile.
   store, never in `.env` files, workflow YAML or images.
 - For production: set `APP_ENV=production`, a strong `SECRET_KEY`, explicit
   `CORS_ORIGINS`, and `GROQ_API_KEY`; consider `VECTOR_STORE_PROVIDER=pgvector` for
-  shared vector storage. SQLite metadata, local files, BM25 JSON and Chroma persistence are
-  intended for local/single-instance deployments unless placed on shared durable storage.
+  shared vector storage. SQLite metadata, local files, BM25 JSON and Chroma persistence
+  are intended for local/single-instance deployments unless placed on shared durable storage.
 - Rate limiting is in-memory and single-process; use a gateway/WAF for multi-replica
   deployments. The backend API has no authentication yet — add an auth layer before
   exposing uploads/chat publicly.
 - Build artifacts (`dist/`, `build/`, `.vite/`, `.next/`, etc.), local databases,
   `data/` and vector-store directories (`chroma_data/`) are git-ignored and should be
   generated at build/runtime.
+
+---
+
+## Security Considerations
+
+- No secrets in code; `.env` is git-ignored and `.env.example` holds placeholders.
+- Missing `SECRET_KEY` (default placeholder) or wildcard CORS is rejected in production.
+- Upload validation, size limits, parser limits (`MAX_PDF_PAGES`, `MAX_TABLE_ROWS`,
+  `MAX_SHEETS_PER_WORKBOOK`, `MAX_DOCX_BLOCKS`), request body limit and rate limit reduce
+  abuse surface. These are application-level safeguards, not a substitute for a reverse
+  proxy/WAF in production.
+- Prompt-injection defenses are layered: input heuristics, untrusted-context wrappers,
+  sanitized document text, fixed system prompt and citation/output validation. Heuristics
+  are not exhaustive.
+- SQL uses parameterized queries and validated identifiers; Chroma/BM25 filters are
+  validated against an allowlist.
+- Error responses never include tracebacks or raw exception text for unexpected errors.
+
+---
+
+## Contribution Guidelines
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for development environment setup, branching
+strategy, commit conventions and pull request workflow.
+
+---
+
+## License
+
+This project is licensed under the MIT License - see the [LICENSE] file for details.

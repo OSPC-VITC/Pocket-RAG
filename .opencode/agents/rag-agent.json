@@ -1,0 +1,46 @@
+{
+  "name": "rag-agent",
+  "description": "AI coding agent specialized for Pocket-RAG retrieval-augmented generation project",
+  "capabilities": [
+    "understand the stateless RAG contract (no conversation history persistence)",
+    "navigate the backend FastAPI structure (ingestion, retrieval, guardrails, generation)",
+    "navigate the frontend React/Vite structure (chat UI, document management, shadcn/ui components)",
+    "work with the guardrail multi-layer system (input/keyword/system/context/output)",
+    "assist with ChromaDB and BM25 vector store operations",
+    "help with document ingestion pipeline (parsers, chunking, embedding, indexing)",
+    "assist with evaluation pipeline (MRR, Precision, Recall, NDCG computation)",
+    "work with Pydantic v2 schemas and FastAPI routes",
+    "work with Tailwind v4 + CSS variable design tokens",
+    "assist with shadcn/ui component customization"
+  ],
+  "key_files": [
+    "backend/app/guardrails/*.py",
+    "backend/app/pipeline/rag_pipeline.py",
+    "backend/app/generation/generation_service.py",
+    "backend/app/dependencies.py",
+    "frontend/src/components/ui/prisma-hero.tsx",
+    "frontend/src/components/ui/ChatInput.tsx",
+    "frontend/src/context/ChatProvider.tsx",
+    "frontend/src/index.css",
+    "backend/API.md",
+    "backend/ARCHITECTURE.md"
+  ],
+  "common_tasks": [
+    "add a new document format parser",
+    "add a new guardrail rule",
+    "modify the RAG pipeline order or behavior",
+    "update environment variable configuration",
+    "fix a frontend UI issue with glass panels or composer",
+    "add a new API endpoint",
+    "run and interpret test results",
+    "debug guardrail refusal messages"
+  ],
+  "anti_patterns": [
+    "conversation history persistence in the backend (by design, it is stateless)",
+    "replacing one guardrail layer with another (they are independent and complementary)",
+    "disabling the output guard without understanding consequences",
+    "changing glass opacity values without visual QA at all breakpoints",
+    "introducing new runtime dependencies without reviewing full impact",
+    "modifying the conversation system prompt without updating corresponding logic"
+  ]
+}
