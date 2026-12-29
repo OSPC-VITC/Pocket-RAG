@@ -61,9 +61,8 @@ class GenerationService:
         self.provider = provider
         self.system_guard = system_guard or SystemGuard()
 
-    def generate(self, query: str, contexts: Sequence[RetrievedChunk]) -> GenerationOutcome:
+    def _complete(self, messages: Sequence[dict[str, str]]) -> GenerationOutcome:
         """Call the provider and parse its JSON response without raising on bad output."""
-        messages = self.system_guard.assemble_messages(query, contexts)
         completion = self.provider.complete(messages, json_mode=True)
         answer, parse_error = parse_answer_json(completion.content)
         if parse_error is not None:
@@ -98,6 +97,16 @@ class GenerationService:
             attempts=completion.attempts,
             finish_reason=completion.finish_reason,
         )
+
+    def generate(self, query: str, contexts: Sequence[RetrievedChunk]) -> GenerationOutcome:
+        """Generate a grounded answer from retrieved document context."""
+        messages = self.system_guard.assemble_messages(query, contexts)
+        return self._complete(messages)
+
+    def generate_conversation(self, query: str) -> GenerationOutcome:
+        """Generate a restricted conversational reply without document retrieval."""
+        messages = self.system_guard.assemble_conversation_messages(query)
+        return self._complete(messages)
 
     def close(self) -> None:
         """Release provider resources."""

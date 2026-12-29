@@ -17,6 +17,7 @@ from app.generation.providers.base import LLMProvider
 from app.generation.providers.groq_provider import GroqProvider
 from app.guardrails.context_guard import ContextGuard
 from app.guardrails.input_guard import InputGuard
+from app.guardrails.intent_guard import IntentGuard
 from app.guardrails.keyword_guard import KeywordGuard
 from app.guardrails.output_guard import OutputGuard
 from app.guardrails.system_guard import SystemGuard
@@ -58,6 +59,7 @@ class AppContainer:
         llm_provider: LLMProvider,
         generation_service: GenerationService,
         input_guard: InputGuard,
+        intent_guard: IntentGuard,
         keyword_guard: KeywordGuard,
         system_guard: SystemGuard,
         context_guard: ContextGuard,
@@ -80,6 +82,7 @@ class AppContainer:
         self.llm_provider = llm_provider
         self.generation_service = generation_service
         self.input_guard = input_guard
+        self.intent_guard = intent_guard
         self.keyword_guard = keyword_guard
         self.system_guard = system_guard
         self.context_guard = context_guard
@@ -161,6 +164,7 @@ class AppContainer:
 
         system_guard = SystemGuard()
         input_guard = InputGuard.from_settings(settings)
+        intent_guard = IntentGuard()
         keyword_guard = KeywordGuard.from_settings(settings)
         context_guard = ContextGuard.from_settings(settings, system_guard=system_guard)
         output_guard = OutputGuard(enabled=settings.output_guard_enabled)
@@ -180,6 +184,7 @@ class AppContainer:
             settings=settings,
             retrieval_service=retrieval_service,
             input_guard=input_guard,
+            intent_guard=intent_guard,
             keyword_guard=keyword_guard,
             context_guard=context_guard,
             generation_service=generation_service,
@@ -202,6 +207,7 @@ class AppContainer:
             llm_provider=generation_provider,
             generation_service=generation_service,
             input_guard=input_guard,
+            intent_guard=intent_guard,
             keyword_guard=keyword_guard,
             system_guard=system_guard,
             context_guard=context_guard,

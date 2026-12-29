@@ -5,6 +5,10 @@ from __future__ import annotations
 import re
 from collections.abc import Sequence
 
+from app.generation.prompts.conversation_prompt import (
+    CONVERSATION_PROMPT_VERSION,
+    CONVERSATION_SYSTEM_PROMPT,
+)
 from app.generation.prompts.system_prompt import PROMPT_VERSION, SYSTEM_PROMPT
 from app.retrieval.models import RetrievedChunk
 from app.utils.serialization import estimate_tokens
@@ -29,10 +33,16 @@ class SystemGuard:
     def __init__(self) -> None:
         self.system_prompt = SYSTEM_PROMPT
         self.prompt_version = PROMPT_VERSION
+        self.conversation_prompt = CONVERSATION_SYSTEM_PROMPT
+        self.conversation_prompt_version = CONVERSATION_PROMPT_VERSION
 
     def build_system_prompt(self) -> str:
         """Return the protected system prompt."""
         return self.system_prompt
+
+    def build_conversation_prompt(self) -> str:
+        """Return the restricted prompt used for basic conversation turns."""
+        return self.conversation_prompt
 
     def sanitize_untrusted_text(self, text: str) -> str:
         """Neutralize model control tokens and instruction-override phrases in data."""
@@ -86,6 +96,20 @@ class SystemGuard:
         )
         return [
             {"role": "system", "content": self.build_system_prompt()},
+            {"role": "user", "content": user_content},
+        ]
+
+    def assemble_conversation_messages(self, query: str) -> list[dict[str, str]]:
+        """Build messages for a basic conversation turn without document context."""
+        user_content = (
+            "The message below is a basic conversation turn, not a document query. "
+            "No document retrieval was performed and no context is available.\n\n"
+            "USER MESSAGE:\n"
+            f"{query}\n\n"
+            "Respond with the required JSON object only."
+        )
+        return [
+            {"role": "system", "content": self.build_conversation_prompt()},
             {"role": "user", "content": user_content},
         ]
 
