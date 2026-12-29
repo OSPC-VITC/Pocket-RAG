@@ -1,0 +1,15 @@
+{
+  "project": "Pocket-RAG",
+  "plugins": [],
+  "note": "No project-specific plugins are currently configured in the OpenCode system.\n\nThe following global skills are available and relevant to this project (loaded from ~/.config/opencode/skills/):\n- aws-cloud-engineering: AWS cloud engineering tasks\n- caveman: extreme brevity mode\n- databases-and-sql: schema design, SQL queries, tuning\n- docker-and-ci-cd: containerization, CI/CD pipelines\n- fastapi-production: FastAPI service production features\n- frontend-design: visual design guidance for UI\n- gcp-cloud-engineering: GCP tasks\n- git-and-github-workflow: git conventions, PR workflow\n- llm-rag-agents: RAG pipelines, agents, retrieval\n- ml-experiment-workflow: ML experiment design\n- morning: morning brief rendering\n- opencode: OpenCode self-management\n- python-best-practices: Python production-quality code\n- react-typescript-architecture: React + TypeScript frontend architecture\n- security-essentials: security-sensitive code review\n- testing-and-code-review: testing, code review checklists\n- ui-accessibility: UI accessibility patterns\n- ui-color-and-theming: color palettes, theming\n- ui-design-from-description: UI from written description\n- ui-layout-and-alignment: page layout, grids, alignment\n- ui-motion-and-interaction: animations, transitions, micro-interactions\n- ui-performance: images, fonts, videos, performance auditing\n- ui-qa-and-verification: build, lint, screenshots, defect checklist\n- ui-react-tailwind-patterns: React + Tailwind component patterns\n- ui-responsive-design: responsive design across screen sizes\n- ui-styling: shadcn/ui, Tailwind utility-first styling\n- ui-typography: font choices, type scales\n- ui-ux-pro-max: UI/UX design intelligence\n- ui-visual-design-system: visual design tokens, color palettes\n- xlsx: spreadsheet file handling\n\nProject-specific agent definitions are in .opencode/agents/rag-agent.json.\n",
+  "relevant_global_skills": [
+    "python-best-practices",
+    "fastapi-production",
+    "react-typescript-architecture",
+    "ui-design-from-description",
+    "ui-qa-and-verification",
+    "security-essentials",
+    "testing-and-code-review",
+    "llm-rag-agents"
+  ]
+}
