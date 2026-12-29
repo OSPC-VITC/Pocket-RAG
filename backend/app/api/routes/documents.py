@@ -17,10 +17,18 @@ router = APIRouter(prefix="/documents", tags=["documents"])
 def list_documents(
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
+    workspace_id: str | None = Query(
+        default=None,
+        min_length=1,
+        max_length=128,
+        description="Only return documents tagged with this knowledge-workspace id",
+    ),
     container: AppContainer = Depends(get_container),
 ) -> DocumentListResponse:
     """Return documents ordered by upload time (newest first)."""
-    items, total = container.metadata_storage.list_documents(limit=limit, offset=offset)
+    items, total = container.metadata_storage.list_documents(
+        limit=limit, offset=offset, workspace_id=workspace_id
+    )
     return DocumentListResponse(items=items, total=total, limit=limit, offset=offset)
 
 
