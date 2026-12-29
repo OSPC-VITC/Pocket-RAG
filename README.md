@@ -1,5 +1,7 @@
 # Pocket-RAG
 
+![Pocket-RAG Header](frontend/public/readme/header.png)
+
 **Pocket-RAG** is a lightweight, stateless retrieval-augmented generation (RAG) project
 organized as a Python FastAPI backend (`backend/`) and a TypeScript React frontend
 (`frontend/`). The repository includes CI/CD workflows, Dependabot, schema validation,
