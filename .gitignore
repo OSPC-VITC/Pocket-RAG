@@ -198,3 +198,5 @@ temp/
 !backend/app/storage/**/*.py
 !backend/app/vector_store/
 !backend/app/vector_store/**/*.py
+
+.playwright-mcp/
