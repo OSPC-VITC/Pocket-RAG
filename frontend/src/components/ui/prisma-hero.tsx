@@ -114,14 +114,9 @@ export const WordsPullUpMultiStyle = ({
 }
 
 /* ---------------- Hero ---------------- */
-const REPO_URL = "https://github.com/OSPC-VITC/Pocket-RAG"
-
 const navItems = [
-  { label: "Overview", href: `${REPO_URL}#readme` },
-  { label: "Features", href: `${REPO_URL}#key-features` },
-  { label: "Architecture", href: `${REPO_URL}#tech-stack--architecture` },
-  { label: "Setup", href: `${REPO_URL}#local-setup` },
-  { label: "GitHub", href: REPO_URL },
+  { label: "Overview", href: "#overview" },
+  { label: "Features", href: "#features" },
 ] as const
 
 const VIDEO_URL =
@@ -150,8 +145,8 @@ export interface PrismaHeroProps {
 
 const PrismaHero = ({
   description = "Pocket-RAG is a small, local-first retrieval workspace. Add your documents, ask in plain language, and check every answer against the sources it came from.",
-  ctaLabel = "Set up Pocket-RAG",
-  ctaHref = `${REPO_URL}#local-setup`,
+  ctaLabel = "Get Started",
+  ctaHref = "#/app",
 }: PrismaHeroProps) => {
   const shouldReduceMotion = useReducedMotion()
   const [showVideo, setShowVideo] = useState(false)

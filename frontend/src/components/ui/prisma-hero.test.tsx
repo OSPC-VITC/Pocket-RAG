@@ -3,8 +3,6 @@ import { describe, expect, it } from "vitest"
 
 import { PrismaHero } from "@/components/ui/prisma-hero"
 
-const REPO_URL = "https://github.com/OSPC-VITC/Pocket-RAG"
-
 describe("PrismaHero", () => {
   it("renders the Pocket-RAG headline and primary call to action", () => {
     render(<PrismaHero />)
@@ -13,33 +11,31 @@ describe("PrismaHero", () => {
       screen.getByRole("heading", { level: 1, name: "Pocket-RAG" }),
     ).toBeInTheDocument()
 
-    const cta = screen.getByRole("link", { name: /set up pocket-rag/i })
-    expect(cta).toHaveAttribute("href", `${REPO_URL}#local-setup`)
+    const cta = screen.getByRole("link", { name: /get started/i })
+    expect(cta).toHaveAttribute("href", "#/app")
   })
 
-  it("links primary navigation to the project documentation", () => {
+  it("limits primary navigation to Overview and Features anchors", () => {
     render(<PrismaHero />)
 
     const nav = screen.getByRole("navigation", { name: "Primary" })
     expect(nav).toBeInTheDocument()
 
-    for (const label of [
-      "Overview",
-      "Features",
-      "Architecture",
-      "Setup",
-      "GitHub",
-    ]) {
-      expect(screen.getByRole("link", { name: label })).toBeInTheDocument()
-    }
-
-    expect(screen.getByRole("link", { name: "GitHub" })).toHaveAttribute(
-      "href",
-      REPO_URL,
+    const links = screen.getAllByRole("link")
+    const navLabels = Array.from(
+      nav.querySelectorAll("a"),
+      (link) => link.textContent,
     )
-    expect(screen.getByRole("link", { name: "Setup" })).toHaveAttribute(
+    expect(navLabels).toEqual(["Overview", "Features"])
+    expect(links.filter((link) => link.closest("nav"))).toHaveLength(2)
+
+    expect(screen.getByRole("link", { name: "Overview" })).toHaveAttribute(
       "href",
-      `${REPO_URL}#local-setup`,
+      "#overview",
+    )
+    expect(screen.getByRole("link", { name: "Features" })).toHaveAttribute(
+      "href",
+      "#features",
     )
   })
 

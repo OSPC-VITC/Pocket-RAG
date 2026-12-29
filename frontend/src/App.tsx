@@ -1,4 +1,5 @@
 import { AppLayout } from "@/components/layout/AppLayout"
+import { LandingFeatures, LandingFooter } from "@/components/ui/landing-content"
 import { PrismaHero } from "@/components/ui/prisma-hero"
 import { BackendProvider } from "@/context/BackendProvider"
 import { ChatProvider } from "@/context/ChatProvider"
@@ -14,8 +15,10 @@ function Landing() {
         Skip to content
       </a>
       <main id="main-content">
-        <PrismaHero ctaLabel="Open workspace" ctaHref="#/app" />
+        <PrismaHero />
+        <LandingFeatures />
       </main>
+      <LandingFooter />
     </>
   )
 }
