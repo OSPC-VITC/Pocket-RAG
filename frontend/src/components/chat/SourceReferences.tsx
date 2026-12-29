@@ -1,5 +1,5 @@
-import { ChevronRight } from "lucide-react"
-import { useId, useState } from "react"
+import { Link2, X } from "lucide-react"
+import { Popover } from "radix-ui"
 
 import { formatScore, shortId } from "@/lib/format"
 import type { Citation, RetrievedChunk } from "@/types/chat"
@@ -28,103 +28,157 @@ function scoreParts(source: RetrievedChunk): string[] {
   return parts
 }
 
+interface SourceEntry {
+  key: string
+  filename: string
+  location?: string
+  excerpt: string
+  source?: RetrievedChunk
+  citation?: Citation
+  documentId?: string
+  chunkId?: string
+  extras: string[]
+  chunkIndex?: number
+}
+
+function buildEntries(sources: RetrievedChunk[], citations: Citation[]): SourceEntry[] {
+  const count = Math.max(sources.length, citations.length)
+  return Array.from({ length: count }, (_, index) => {
+    const source = sources[index]
+    const citation = citations[index]
+    const metadata = source?.metadata ?? {}
+    const filename =
+      citation?.filename ||
+      citation?.title ||
+      metaText(metadata, ["source_filename", "filename", "title"]) ||
+      "Untitled source"
+    const page = citation?.page_number ?? metaNumber(metadata, ["page_number", "page"])
+    const sheet = citation?.sheet_name ?? metaText(metadata, ["sheet_name"])
+    const section = citation?.section ?? metaText(metadata, ["section"])
+    const locationParts: string[] = []
+    if (typeof page === "number") locationParts.push(`Page ${page}`)
+    if (sheet) locationParts.push(`Sheet ${sheet}`)
+    if (section) locationParts.push(`Section ${section}`)
+    return {
+      key: source?.chunk_id ?? citation?.chunk_id ?? `source-${index}`,
+      filename,
+      location: locationParts.length > 0 ? locationParts.join(" · ") : undefined,
+      excerpt: citation?.snippet || source?.text || "",
+      source,
+      citation,
+      documentId: citation?.document_id || source?.document_id,
+      chunkId: source?.chunk_id ?? citation?.chunk_id,
+      extras: source ? scoreParts(source) : [],
+      chunkIndex: metaNumber(metadata, ["chunk_index"]),
+    }
+  })
+}
+
 export interface SourceReferencesProps {
   sources: RetrievedChunk[]
   citations?: Citation[]
 }
 
 /**
- * Collapsible source list for an assistant answer. Uses the citation record
- * when present and falls back to the retrieved chunk metadata.
+ * Compact source pills for an assistant answer. Pills show only the filename
+ * and location metadata actually returned by the backend; clicking one opens
+ * the real excerpt, scores and identifiers.
  */
 export function SourceReferences({ sources, citations = [] }: SourceReferencesProps) {
-  const [open, setOpen] = useState(false)
-  const listId = useId()
-  const count = Math.max(sources.length, citations.length)
-  if (count === 0) return null
-
-  const entries = Array.from({ length: count }, (_, index) => {
-    const source = sources[index]
-    const citation = citations[index]
-    const metadata = source?.metadata ?? {}
-    return { source, citation, metadata, index }
-  })
+  const entries = buildEntries(sources, citations)
+  if (entries.length === 0) return null
 
   return (
-    <div className="sources">
-      <button
-        type="button"
-        className="sources__toggle"
-        onClick={() => setOpen((value) => !value)}
-        aria-expanded={open}
-        aria-controls={listId}
-      >
-        <ChevronRight className="size-3.5" aria-hidden="true" />
-        <span className="sources__label">Sources</span>
-        <span className="count-badge">{count}</span>
-        <span className="sources__hint">{open ? "Hide" : "Show"}</span>
-      </button>
-
-      {open ? (
-        <ul id={listId} className="sources__list" aria-label={`${count} source${count === 1 ? "" : "s"}`}>
-          {entries.map(({ source, citation, metadata, index }) => {
-            const filename =
-              citation?.filename ||
-              citation?.title ||
-              metaText(metadata, ["source_filename", "filename", "title"]) ||
-              "Untitled source"
-            const page = citation?.page_number ?? metaNumber(metadata, ["page_number", "page"])
-            const sheet = citation?.sheet_name ?? metaText(metadata, ["sheet_name"])
-            const section = citation?.section ?? metaText(metadata, ["section"])
-            const locationParts: string[] = []
-            if (page !== undefined && page !== null) locationParts.push(`Page ${page}`)
-            if (sheet) locationParts.push(`Sheet ${sheet}`)
-            if (section) locationParts.push(`Section ${section}`)
-            const excerpt = citation?.snippet || source?.text || "No excerpt returned."
-            const docId = citation?.document_id || source?.document_id
-            const chunkIndex = metaNumber(metadata, ["chunk_index"])
-            const extras = source ? scoreParts(source) : []
-            const location =
-              locationParts.length > 0
-                ? locationParts.join(" · ")
-                : chunkIndex !== undefined
-                  ? `Chunk ${chunkIndex + 1}`
-                  : "Location not reported"
-
-            return (
-              <li key={source?.chunk_id ?? citation?.chunk_id ?? index} className="source-card">
-                <div className="source-card__head">
-                  <span className="source-card__index" aria-hidden="true">
+    <div className="source-refs">
+      <p className="source-refs__label">
+        Based on your documents ({entries.length} source{entries.length === 1 ? "" : "s"} cited):
+      </p>
+      <div className="source-pills">
+        {entries.map((entry, index) => (
+          <Popover.Root key={entry.key}>
+            <Popover.Trigger asChild>
+              <button
+                type="button"
+                className="source-pill"
+                aria-label={`Source ${index + 1}: ${entry.filename}${entry.location ? `, ${entry.location}` : ""}`}
+              >
+                <Link2 className="source-pill__icon" aria-hidden="true" />
+                <span className="source-pill__name">{entry.filename}</span>
+                {entry.location ? (
+                  <span className="source-pill__loc"> · {entry.location}</span>
+                ) : null}
+              </button>
+            </Popover.Trigger>
+            <Popover.Portal>
+              <Popover.Content
+                className="source-pop"
+                align="start"
+                side="top"
+                sideOffset={8}
+                collisionPadding={12}
+              >
+                <div className="source-pop__head">
+                  <span className="source-pop__index" aria-hidden="true">
                     {index + 1}
                   </span>
-                  <div className="source-card__titlewrap">
-                    <p className="source-card__title" title={filename}>
-                      {filename}
-                    </p>
-                    <p className="source-card__loc">{location}</p>
+                  <div className="source-pop__titlewrap">
+                    <p className="source-pop__title">{entry.filename}</p>
+                    {entry.location ? <p className="source-pop__loc">{entry.location}</p> : null}
                   </div>
-                  {source ? (
-                    <span
-                      className="source-card__score"
-                      title={extras.length > 0 ? extras.join(" · ") : "Retrieval score"}
+                  <Popover.Close asChild>
+                    <button
+                      type="button"
+                      className="icon-btn icon-btn--sm"
+                      aria-label="Close source details"
                     >
-                      score {formatScore(source.score)}
-                    </span>
+                      <X className="size-3.5" aria-hidden="true" />
+                    </button>
+                  </Popover.Close>
+                </div>
+
+                {entry.excerpt ? (
+                  <blockquote className="source-pop__excerpt">{entry.excerpt}</blockquote>
+                ) : (
+                  <p className="source-pop__empty">No excerpt was returned for this source.</p>
+                )}
+
+                <dl className="source-pop__meta">
+                  {entry.source ? (
+                    <div className="source-pop__row">
+                      <dt>Score</dt>
+                      <dd>{formatScore(entry.source.score)}</dd>
+                    </div>
                   ) : null}
-                </div>
-                <p className="source-card__excerpt">{excerpt}</p>
-                <div className="source-card__footer">
-                  {source ? <span>chunk {shortId(source.chunk_id, 10)}</span> : null}
-                  {docId ? <span>document {shortId(docId, 10)}</span> : null}
-                  {extras.map((extra) => (
-                    <span key={extra}>{extra}</span>
-                  ))}
-                </div>
-              </li>
-            )
-          })}
-        </ul>
-      ) : null}
+                  {entry.extras.length > 0 ? (
+                    <div className="source-pop__row">
+                      <dt>Signals</dt>
+                      <dd>{entry.extras.join(" · ")}</dd>
+                    </div>
+                  ) : null}
+                  {entry.chunkIndex !== undefined ? (
+                    <div className="source-pop__row">
+                      <dt>Chunk index</dt>
+                      <dd>{entry.chunkIndex}</dd>
+                    </div>
+                  ) : null}
+                  {entry.chunkId ? (
+                    <div className="source-pop__row">
+                      <dt>Chunk ID</dt>
+                      <dd className="font-mono text-[0.7rem]">{shortId(entry.chunkId, 14)}</dd>
+                    </div>
+                  ) : null}
+                  {entry.documentId ? (
+                    <div className="source-pop__row">
+                      <dt>Document ID</dt>
+                      <dd className="font-mono text-[0.7rem]">{shortId(entry.documentId, 14)}</dd>
+                    </div>
+                  ) : null}
+                </dl>
+              </Popover.Content>
+            </Popover.Portal>
+          </Popover.Root>
+        ))}
+      </div>
     </div>
   )
 }

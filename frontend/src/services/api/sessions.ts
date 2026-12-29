@@ -43,7 +43,7 @@ export function createSession(now: Date = new Date()): ChatSession {
 /** Build a short conversation title from the first meaningful user query. */
 export function deriveSessionTitle(query: string): string {
   const cleaned = query
-    .replace(/[#*_`>\-]+/g, " ")
+    .replace(/[#*_`>-]+/g, " ")
     .replace(/\s+/g, " ")
     .trim()
   if (!cleaned) return NEW_CHAT_TITLE

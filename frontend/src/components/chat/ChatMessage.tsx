@@ -41,7 +41,11 @@ function MessageActions({ content, pending, onRegenerate }: MessageActionsProps)
   const handleCopy = async () => {
     const ok = await copyToClipboard(content)
     if (!ok) {
-      toast({ tone: "error", title: "Could not copy the answer", description: "Select the text and copy it manually." })
+      toast({
+        tone: "error",
+        title: "Could not copy the answer",
+        description: "Select the text and copy it manually.",
+      })
       return
     }
     setCopied(true)
@@ -53,26 +57,28 @@ function MessageActions({ content, pending, onRegenerate }: MessageActionsProps)
     <div className="msg-actions">
       <button
         type="button"
-        className="btn btn--ghost btn--sm"
+        className="msg-action"
         onClick={() => void handleCopy()}
         aria-label={copied ? "Answer copied" : "Copy answer"}
+        title={copied ? "Copied" : "Copy answer"}
       >
         {copied ? (
           <Check className="size-3.5" aria-hidden="true" />
         ) : (
           <Copy className="size-3.5" aria-hidden="true" />
         )}
-        {copied ? "Copied" : "Copy"}
+        <span>{copied ? "Copied" : "Copy"}</span>
       </button>
       <button
         type="button"
-        className="btn btn--ghost btn--sm"
+        className="msg-action"
         onClick={onRegenerate}
         disabled={pending}
         aria-label="Regenerate answer"
+        title="Regenerate answer"
       >
         <RotateCw className="size-3.5" aria-hidden="true" />
-        Regenerate
+        <span>Regenerate</span>
       </button>
     </div>
   )
@@ -99,7 +105,7 @@ export function ChatMessageItem({ message, pending, onRegenerate }: ChatMessageI
   const complete = message.status === "complete"
 
   return (
-    <div className="chat-row">
+    <div className="chat-row chat-row--assistant">
       <span className="avatar--assistant" aria-hidden="true">
         P
       </span>
@@ -121,7 +127,7 @@ export function ChatMessageItem({ message, pending, onRegenerate }: ChatMessageI
             <div className="msg-error__actions">
               <button
                 type="button"
-                className="btn btn--secondary btn--sm"
+                className="msg-action msg-action--error"
                 onClick={() => onRegenerate(message.id)}
                 disabled={pending}
               >
